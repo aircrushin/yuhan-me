@@ -1,0 +1,20 @@
+name: Generate patched TanStack lockfile
+on:
+  push:
+    branches:
+      - fix/tanstack-security-lockfile
+permissions:
+  contents: read
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9be044
+        with:
+          persist-credentials: false
+      - name: Generate lockfile without lifecycle scripts
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.11.0 --activate
+          pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+          git diff --no-color -- pnpm-lock.yaml
